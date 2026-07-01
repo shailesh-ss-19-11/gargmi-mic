@@ -1,0 +1,74 @@
+const services = [
+  {
+    icon: "🗺️",
+    accent: "border-l-emerald-500",
+    title: "Geological & Geophysical Survey",
+    subtitle: "Survey & Consultant Services",
+    desc: "Scientific study of earth structure including origin and history of rocks. Mineral Exploration Planning, Reconciliation Studies, and state-of-the-art visualization technologies.",
+    features: ["Mineral Exploration Planning", "Reconciliation Studies", "Prospecting Methodologies", "Geophysical Analysis"],
+  },
+  {
+    icon: "💧",
+    accent: "border-l-blue-500",
+    title: "Groundwater Management",
+    subtitle: "Hydrogeological Survey Services",
+    desc: "Experts in hydrogeological survey for groundwater extractions — Borewell, Dugwell and Tube well. Groundwater management, Rainwater Harvesting, and NOC from CGWA.",
+    features: ["Borewell & Dugwell Surveys", "Tube Well Planning", "CGWA NOC Assistance", "Water Quality Testing"],
+  },
+  {
+    icon: "🌧️",
+    accent: "border-l-green-500",
+    title: "Rainwater Harvesting",
+    subtitle: "Rainwater Management",
+    desc: "Collection and storage of rainwater from rooftops, roads and open grounds to prevent decline in groundwater levels and conserve surface water.",
+    features: ["Collection Systems", "Groundwater Recharge", "V-wire / Borewell Filters", "System Maintenance"],
+  },
+  {
+    icon: "🔍",
+    accent: "border-l-violet-500",
+    title: "Minerals & Rock Identification",
+    subtitle: "Scientific Mineralogy Services",
+    desc: "Expert scientific identification of minerals and rocks with detailed reports. Gemological valuation for precious and semi-precious stones.",
+    features: ["Petrological Analysis", "Gemological Valuation", "Identification Reports", "Lab Testing"],
+  },
+];
+
+export default function Services() {
+  return (
+    <section id="services" className="py-20 bg-warm-100 dark:bg-night-950">
+      <div className="section-divider mb-16 mx-8" />
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+
+        <div className="text-center mb-12">
+          <p className="text-emerald-700 dark:text-emerald-400 text-xs font-bold tracking-widest uppercase mb-3">What We Do</p>
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-900 dark:text-white mb-4">
+            Our <span className="shimmer-text">Expert Services</span>
+          </h2>
+          <p className="text-stone-500 dark:text-night-400 max-w-lg mx-auto text-sm">
+            Comprehensive geological, geophysical, and environmental services backed by decades of field expertise.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-5">
+          {services.map((s) => (
+            <div key={s.title}
+              className={`card-lift rounded-2xl p-6 bg-white dark:bg-night-800 border border-warm-200 dark:border-night-700 border-l-4 ${s.accent}`}>
+              <div className="text-3xl mb-3">{s.icon}</div>
+              <p className="text-stone-400 dark:text-night-500 text-[10px] uppercase tracking-widest mb-1">{s.subtitle}</p>
+              <h3 className="text-stone-900 dark:text-white font-bold text-base mb-3">{s.title}</h3>
+              <p className="text-stone-500 dark:text-night-400 text-sm leading-relaxed mb-4">{s.desc}</p>
+              <div className="grid grid-cols-2 gap-1.5">
+                {s.features.map((f) => (
+                  <div key={f} className="flex items-center gap-2 text-xs text-stone-600 dark:text-night-300">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 flex-shrink-0"/>
+                    {f}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

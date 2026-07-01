@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Complete Stone Image Downloader</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; background: #0f0f0f; color: #eee; }
+    h2 { color: #a78bfa; margin-bottom: 4px; }
+    p { color: #aaa; font-size: 13px; margin-top: 4px; }
+    .actions { display: flex; gap: 10px; margin: 16px 0; flex-wrap: wrap; }
+    .btn-all { background: #6d28d9; border: none; color: white; padding: 12px 24px; border-radius: 10px; font-size: 14px; cursor: pointer; }
+    .btn-all:hover { background: #7c3aed; }
+    .btn-all:disabled { background: #444; cursor: not-allowed; }
+    #status { font-size: 13px; color: #a78bfa; margin-bottom: 12px; min-height: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; }
+    button.item {
+      background: #1a1a2e; border: 1px solid #333; color: #cbd5e1;
+      padding: 7px 10px; border-radius: 6px; cursor: pointer;
+      font-size: 11px; text-align: left; transition: all 0.1s;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    button.item:hover { background: #252540; border-color: #a78bfa; }
+    button.item.done { border-color: #22c55e; color: #22c55e; background: #0d2e1a; }
+    button.item.fail { border-color: #ef4444; color: #ef4444; background: #2e0d0d; }
+    button.item:disabled { opacity: 0.6; }
+  </style>
+</head>
+<body>
+  <h2>Complete Stone Image Downloader (136 stones)</h2>
+  <p>Downloads all stone images with unique, correct filenames. Save each <code>.png</code> to <code>D:\personal\gargimic\public\assets\stones-images\</code></p>
+
+  <div class="actions">
+    <button class="btn-all" onclick="downloadAll()">Download All 136</button>
+    <button class="btn-all" style="background:#1e3a5f" onclick="retryFailed()">Retry Failed</button>
+  </div>
+  <div id="status"></div>
+  <div class="grid" id="grid"></div>
+
+  <script>
+    const images = [
+      { id:"agate-slice", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Quartz_-_Agateplate%2C_redbrown-white_%28cropped%29.jpg/500px-Quartz_-_Agateplate%2C_redbrown-white_%28cropped%29.jpg" },
+      { id:"alexandrite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Alexandrite_26.75cts.jpg/500px-Alexandrite_26.75cts.jpg" },
+      { id:"amazonite-cab", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Amazonite_%288213232829%29.jpg/500px-Amazonite_%288213232829%29.jpg" },
+      { id:"amethyst-bracelet", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Quartz_var_Amethyst_Specimen_22.JPG/500px-Quartz_var_Amethyst_Specimen_22.JPG" },
+      { id:"amethyst-rough", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Quartz_var_Amethyst_Specimen_22.JPG/500px-Quartz_var_Amethyst_Specimen_22.JPG" },
+      { id:"amethyst-tumble", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Quartz_var_Amethyst_Specimen_22.JPG/500px-Quartz_var_Amethyst_Specimen_22.JPG" },
+      { id:"andalusite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Andalusite-130334.jpg/500px-Andalusite-130334.jpg" },
+      { id:"apatite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Apatite_Canada.jpg/500px-Apatite_Canada.jpg" },
+      { id:"aquamarine", url:"https://upload.wikimedia.org/wikipedia/commons/e/e7/Bertrandite%2C_Beryl_%28variety_Aquamarine%29-396688.jpg" },
+      { id:"aura-quartz", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Angel_aura_quartz_from_China._Erbil_Stones_and_Gems_Museum%2C_Erbil_Citadel%2C_Hawler%2C_Iraq.jpg/500px-Angel_aura_quartz_from_China._Erbil_Stones_and_Gems_Museum%2C_Erbil_Citadel%2C_Hawler%2C_Iraq.jpg" },
+      { id:"azurite-specimen", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Native_copper%2C_malachite%2C_and_azurite_%28GeoDIL_number_-_895%29.jpg/500px-Native_copper%2C_malachite%2C_and_azurite_%28GeoDIL_number_-_895%29.jpg" },
+      { id:"basalt", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Scoriaceous_basalt_%28Fillmore_Craters%2C_Black_Rock_Desert%2C_MIllard_County%2C_Utah%2C_USA%29_6.jpg/500px-Scoriaceous_basalt_%28Fillmore_Craters%2C_Black_Rock_Desert%2C_MIllard_County%2C_Utah%2C_USA%29_6.jpg" },
+      { id:"black-rutile-quartz", url:"https://upload.wikimedia.org/wikipedia/commons/7/74/Rutilated_quartz_%28cropped%29.jpg" },
+      { id:"black-tourmaline", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Schorl_-_Galil%C3%A9ia%2C_Minas_Gerais%2C_Brazil.jpg/500px-Schorl_-_Galil%C3%A9ia%2C_Minas_Gerais%2C_Brazil.jpg" },
+      { id:"bloodstone", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Bloodstone_6.jpg/500px-Bloodstone_6.jpg" },
+      { id:"blue-lace-agate", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Blue_lace_agate_%28tumbled%29.png/500px-Blue_lace_agate_%28tumbled%29.png" },
+      { id:"blue-sapphire", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Star_of_Bombay_in_hands.jpg/500px-Star_of_Bombay_in_hands.jpg" },
+      { id:"blue-topaz", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Blue_topaz_%288358129568%29.jpg/500px-Blue_topaz_%288358129568%29.jpg" },
+      { id:"botswana-agate", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Agat_3D_-_Bobonong%2C_Botswana.jpg/500px-Agat_3D_-_Bobonong%2C_Botswana.jpg" },
+      { id:"brecciated-jasper", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Red_Jasper_IMG_9466.jpg/500px-Red_Jasper_IMG_9466.jpg" },
+      { id:"calcite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Calcite-HUGE.jpg/500px-Calcite-HUGE.jpg" },
+      { id:"carnelian", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Carnelian_sard_%28mineral_specimen%29.jpg/500px-Carnelian_sard_%28mineral_specimen%29.jpg" },
+      { id:"cats-eye", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Egg-shaped_tiger%27s_eye_quartz_2.jpg/500px-Egg-shaped_tiger%27s_eye_quartz_2.jpg" },
+      { id:"cavansite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Cavansite-pkn3a.jpg/500px-Cavansite-pkn3a.jpg" },
+      { id:"celestite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Celestite_%28Sylvania%2C_Ohio%2C_USA%29.jpg/500px-Celestite_%28Sylvania%2C_Ohio%2C_USA%29.jpg" },
+      { id:"certified-rudraksha-mala", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Rudraksha_mala_with_36_beads_and_108_mukhi%27s.jpg/500px-Rudraksha_mala_with_36_beads_and_108_mukhi%27s.jpg" },
+      { id:"ceylon-sapphire", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Star_of_Bombay_in_hands.jpg/500px-Star_of_Bombay_in_hands.jpg" },
+      { id:"charoite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Charoitite%2C_sw_Yakutia_Siberia.jpg/500px-Charoitite%2C_sw_Yakutia_Siberia.jpg" },
+      { id:"chrysocolla", url:"https://upload.wikimedia.org/wikipedia/commons/1/1c/Chrysocolla-Malachite-Azurite-240241.jpg" },
+      { id:"cinnabar", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Cinnabar-Dolomite-224789.jpg/500px-Cinnabar-Dolomite-224789.jpg" },
+      { id:"citrine-cab", url:"https://upload.wikimedia.org/wikipedia/commons/f/f5/Citrine_cabochon_gemstone.JPG" },
+      { id:"citrine-cluster", url:"https://upload.wikimedia.org/wikipedia/commons/f/f5/Citrine_cabochon_gemstone.JPG" },
+      { id:"citrine-tumble", url:"https://upload.wikimedia.org/wikipedia/commons/f/f5/Citrine_cabochon_gemstone.JPG" },
+      { id:"clear-quartz", url:"https://upload.wikimedia.org/wikipedia/commons/1/13/Quartz-252516.jpg" },
+      { id:"crazy-lace-agate", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Crazy_Lace_Agate_-_Macro_Panorama.jpg/500px-Crazy_Lace_Agate_-_Macro_Panorama.jpg" },
+      { id:"crystal-cluster", url:"https://upload.wikimedia.org/wikipedia/commons/1/13/Quartz-252516.jpg" },
+      { id:"crystal-healing-bracelet", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Quartz_var_Amethyst_Specimen_22.JPG/500px-Quartz_var_Amethyst_Specimen_22.JPG" },
+      { id:"custom-mineral-jewellery", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Rose_quartz_%28GeoDIL_number_-_2521%29.jpg/500px-Rose_quartz_%28GeoDIL_number_-_2521%29.jpg" },
+      { id:"dalmatian-jasper", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Dalmatian_stone%2C_polished_and_unpolished_specimens.JPG/500px-Dalmatian_stone%2C_polished_and_unpolished_specimens.JPG" },
+      { id:"dendritic-agate", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Dendritic_agate_%28cropped%29.jpg/500px-Dendritic_agate_%28cropped%29.jpg" },
+      { id:"desert-rose", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Gypsum_roses_%28Ahumada_Playa%2C_Chihuahua%2C_Mexico%29_1_%2823855422425%29.jpg/500px-Gypsum_roses_%28Ahumada_Playa%2C_Chihuahua%2C_Mexico%29_1_%2823855422425%29.jpg" },
+      { id:"diamond", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Apollo_synthetic_diamond.jpg/500px-Apollo_synthetic_diamond.jpg" },
+      { id:"druzy-quartz", url:"https://upload.wikimedia.org/wikipedia/commons/1/13/Quartz-252516.jpg" },
+      { id:"emerald", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Emerald-calcite-pyrite_on_carbonaceous_shale_%28Muzo_Hydrothermal_Emerald_Deposit%3B_Muzo_area%2C_Boyaca%2C_Colombia%29_%2832688929206%29.jpg/500px-Emerald-calcite-pyrite_on_carbonaceous_shale_%28Muzo_Hydrothermal_Emerald_Deposit%3B_Muzo_area%2C_Boyaca%2C_Colombia%29_%2832688929206%29.jpg" },
+      { id:"fire-agate", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Fire_Agate_and_Alexandrite_in_14k.jpg/500px-Fire_Agate_and_Alexandrite_in_14k.jpg" },
+      { id:"five-mukhi-rudraksha", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Rudraksha_mala_with_36_beads_and_108_mukhi%27s.jpg/500px-Rudraksha_mala_with_36_beads_and_108_mukhi%27s.jpg" },
+      { id:"fluorite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Green_and_Purple_Fluorite_%2822533482658%29.jpg/500px-Green_and_Purple_Fluorite_%2822533482658%29.jpg" },
+      { id:"garnet", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/IMGP2024200_%2851264436634%29.jpg/500px-IMGP2024200_%2851264436634%29.jpg" },
+      { id:"gemstone-beads-bracelet", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Rose_quartz_%28GeoDIL_number_-_2521%29.jpg/500px-Rose_quartz_%28GeoDIL_number_-_2521%29.jpg" },
+      { id:"geode", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Opened_dark_purple_amethyst_cathedral_in_Crystal_Mountain_Museum.jpg/500px-Opened_dark_purple_amethyst_cathedral_in_Crystal_Mountain_Museum.jpg" },
+      { id:"golden-healer-quartz", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Rutile-Quartz-Hematite-194076.jpg/500px-Rutile-Quartz-Hematite-194076.jpg" },
+      { id:"golden-rutilated-quartz", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Rutilated_Quartz_Specimen_5_-_golden_rutile_strands.jpg/500px-Rutilated_Quartz_Specimen_5_-_golden_rutile_strands.jpg" },
+      { id:"granite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Biotite-hornblende_granite_%28GeoDIL_number_-_21%29.jpg/500px-Biotite-hornblende_granite_%28GeoDIL_number_-_21%29.jpg" },
+      { id:"green-aventurine", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Quartz%2C_aventurine_%28GeoDIL_number_-_2517%29.jpg/500px-Quartz%2C_aventurine_%28GeoDIL_number_-_2517%29.jpg" },
+      { id:"green-quartz", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Epidote-Quartz-Chlorite-Group-172370.jpg/500px-Epidote-Quartz-Chlorite-Group-172370.jpg" },
+      { id:"green-sapphire", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Sapphire_%28corundum%29_%2826663158752%29.jpg/500px-Sapphire_%28corundum%29_%2826663158752%29.jpg" },
+      { id:"heart-stones", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Rose_quartz_heart.JPG/500px-Rose_quartz_heart.JPG" },
+      { id:"hematite", url:"https://upload.wikimedia.org/wikipedia/commons/1/1e/Hematite-284766.jpg" },
+      { id:"hessonite-garnet", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Hessonite_garnet_0019.jpg/500px-Hessonite_garnet_0019.jpg" },
+      { id:"howlite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Howlite-122859.jpg/500px-Howlite-122859.jpg" },
+      { id:"imperial-topaz", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Topaz%2C_Virgem_de_Lapa%2C_Minas_Gerais%2C_Brazil-8781.jpg/500px-Topaz%2C_Virgem_de_Lapa%2C_Minas_Gerais%2C_Brazil-8781.jpg" },
+      { id:"iolite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Cordi%C3%A9rite_var._iolite_1.jpg/500px-Cordi%C3%A9rite_var._iolite_1.jpg" },
+      { id:"jasper-cab", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Red_Jasper_IMG_9469.jpg/500px-Red_Jasper_IMG_9469.jpg" },
+      { id:"jasper-jaguar", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Jaspe_kambaba_ou_crocodile_-_Photo_par_Laur%C3%A9line_Colliard_FGA.jpg/500px-Jaspe_kambaba_ou_crocodile_-_Photo_par_Laur%C3%A9line_Colliard_FGA.jpg" },
+      { id:"kambaba-jasper", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Jaspe_kambaba_ou_crocodile_-_Photo_par_Laur%C3%A9line_Colliard_FGA.jpg/500px-Jaspe_kambaba_ou_crocodile_-_Photo_par_Laur%C3%A9line_Colliard_FGA.jpg" },
+      { id:"kunzite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Kunzite_2.jpg/500px-Kunzite_2.jpg" },
+      { id:"kyanite", url:"https://upload.wikimedia.org/wikipedia/commons/f/f7/Kyanite-207243.jpg" },
+      { id:"labradorite-cab", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Labradorite_%28Wiborg_Batholith%2C_1633_Ma%3B_Kymi_Province%2C_Finland%29_7.jpg/500px-Labradorite_%28Wiborg_Batholith%2C_1633_Ma%3B_Kymi_Province%2C_Finland%29_7.jpg" },
+      { id:"lapis-lazuli-bracelet", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Lapis_lazuli_%28lazuritic_metamorphite%29_%28Sar-e-Sang_Deposit%2C_Sakhi_Formation%2C_Precambrian%2C_2.4-2.7_Ga_%28%3F%29%3B_Sar-e-Sang_Mining_District%2C_Hindu-Kush_Mountains%2C_Afghanistan%29_7_%2840672924053%29.jpg/500px-thumbnail.jpg" },
+      { id:"lapis-lazuli", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Lapis_lazuli_%28lazuritic_metamorphite%29_%28Sar-e-Sang_Deposit%2C_Sakhi_Formation%2C_Precambrian%2C_2.4-2.7_Ga_%28%3F%29%3B_Sar-e-Sang_Mining_District%2C_Hindu-Kush_Mountains%2C_Afghanistan%29_7_%2840672924053%29.jpg/500px-thumbnail.jpg" },
+      { id:"lapis-tumble", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Lapis_lazuli_%28lazuritic_metamorphite%29_%28Sar-e-Sang_Deposit%2C_Sakhi_Formation%2C_Precambrian%2C_2.4-2.7_Ga_%28%3F%29%3B_Sar-e-Sang_Mining_District%2C_Hindu-Kush_Mountains%2C_Afghanistan%29_7_%2840672924053%29.jpg/500px-thumbnail.jpg" },
+      { id:"larimar", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Larimar_hg.jpg/500px-Larimar_hg.jpg" },
+      { id:"lepidolite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Lepidolite-lep2-01a.jpg/500px-Lepidolite-lep2-01a.jpg" },
+      { id:"limestone", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Limestone_%28Salem_Limestone%2C_Middle_Mississippian%3B_Bloomington_region%2C_Indiana%2C_USA%29.jpg/500px-Limestone_%28Salem_Limestone%2C_Middle_Mississippian%3B_Bloomington_region%2C_Indiana%2C_USA%29.jpg" },
+      { id:"malachite-bracelet", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Botryoidal_malachite_02.jpg/500px-Botryoidal_malachite_02.jpg" },
+      { id:"malachite-cab", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Botryoidal_malachite_02.jpg/500px-Botryoidal_malachite_02.jpg" },
+      { id:"malachite-rough", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Botryoidal_malachite_02.jpg/500px-Botryoidal_malachite_02.jpg" },
+      { id:"marble", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Marble_%28GeoDIL_number_-_510%29.jpg/500px-Marble_%28GeoDIL_number_-_510%29.jpg" },
+      { id:"mica", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Mica-Group-139577.jpg/500px-Mica-Group-139577.jpg" },
+      { id:"milky-quartz", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Milky_quartz_10.jpg/500px-Milky_quartz_10.jpg" },
+      { id:"moissanite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Moissanite_sintetica.JPG/500px-Moissanite_sintetica.JPG" },
+      { id:"moonstone-cab", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/MoonstoneGem.jpg/500px-MoonstoneGem.jpg" },
+      { id:"morganite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Morganite_cut.jpg/500px-Morganite_cut.jpg" },
+      { id:"moss-agate", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Moss_agate_1.jpg/500px-Moss_agate_1.jpg" },
+      { id:"natural-pearl", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Black_lipped_oyster_with_natural_pearl%2C_Robert_Wan_Pearl_Museum.JPG/500px-Black_lipped_oyster_with_natural_pearl%2C_Robert_Wan_Pearl_Museum.JPG" },
+      { id:"nummite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Nuummite.jpg/500px-Nuummite.jpg" },
+      { id:"obsidian", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Obsidian_10.jpg/500px-Obsidian_10.jpg" },
+      { id:"ocean-jasper", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Ocean_Jasper%2C_Musee_de_Mineralogie%2C_Paris%2C_2025.jpg/500px-Ocean_Jasper%2C_Musee_de_Mineralogie%2C_Paris%2C_2025.jpg" },
+      { id:"one-mukhi-rudraksha", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Rudraksha_mala_with_36_beads_and_108_mukhi%27s.jpg/500px-Rudraksha_mala_with_36_beads_and_108_mukhi%27s.jpg" },
+      { id:"opal-stone", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Precious_opal_after_glendonite_%28White_Cliffs_Opal_Field%2C_New_South_Wales%2C_Australia%29.jpg/500px-Precious_opal_after_glendonite_%28White_Cliffs_Opal_Field%2C_New_South_Wales%2C_Australia%29.jpg" },
+      { id:"padparadscha-sapphire", url:"https://upload.wikimedia.org/wikipedia/commons/2/24/Padparadscha_sapphire.jpg" },
+      { id:"pearl-moti", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Two_halved_river_pearls%2C_natural_freshwater_pearls_on_lapis_lazuli.jpg/500px-Two_halved_river_pearls%2C_natural_freshwater_pearls_on_lapis_lazuli.jpg" },
+      { id:"peridot", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Forsterite-256945.jpg/500px-Forsterite-256945.jpg" },
+      { id:"petrified-wood", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Scoriaceous_basalt_%28Fillmore_Craters%2C_Black_Rock_Desert%2C_MIllard_County%2C_Utah%2C_USA%29_6.jpg/500px-Scoriaceous_basalt_%28Fillmore_Craters%2C_Black_Rock_Desert%2C_MIllard_County%2C_Utah%2C_USA%29_6.jpg" },
+      { id:"phantom-quartz", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Phantom_quartz_%28Garland_County%2C_Arkansas%2C_USA%29_1_%2833833038263%29.jpg/500px-Phantom_quartz_%28Garland_County%2C_Arkansas%2C_USA%29_1_%2833833038263%29.jpg" },
+      { id:"picture-jasper", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Bruneau_Jasper_from_Idaho_Thundereggs.jpg/500px-Bruneau_Jasper_from_Idaho_Thundereggs.jpg" },
+      { id:"prehnite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Prehnite-Calcite-209750.jpg/500px-Prehnite-Calcite-209750.jpg" },
+      { id:"pumice-stone", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Scoriaceous_basalt_%28Fillmore_Craters%2C_Black_Rock_Desert%2C_MIllard_County%2C_Utah%2C_USA%29_6.jpg/500px-Scoriaceous_basalt_%28Fillmore_Craters%2C_Black_Rock_Desert%2C_MIllard_County%2C_Utah%2C_USA%29_6.jpg" },
+      { id:"pyrite-cab", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Pyrite-174400.jpg/500px-Pyrite-174400.jpg" },
+      { id:"pyrite-rough", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Pyrite-174400.jpg/500px-Pyrite-174400.jpg" },
+      { id:"pyrite-tumble", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Pyrite-174400.jpg/500px-Pyrite-174400.jpg" },
+      { id:"raw-agate", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Raw_Agate_-_Only_cleaned_after_was_taken_from_soil_-_Morcinov_Locality.jpg/500px-Raw_Agate_-_Only_cleaned_after_was_taken_from_soil_-_Morcinov_Locality.jpg" },
+      { id:"red-coral", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Red_coral_gemstone.jpg/500px-Red_coral_gemstone.jpg" },
+      { id:"red-jasper-tumble", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Red_Jasper_IMG_9466.jpg/500px-Red_Jasper_IMG_9466.jpg" },
+      { id:"rhodocrosite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Rhodochrosite-Quartz-209747.jpg/500px-Rhodochrosite-Quartz-209747.jpg" },
+      { id:"rhodonite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Rhodonite.jpg/500px-Rhodonite.jpg" },
+      { id:"rose-quartz-bracelet", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Rose_quartz_%28GeoDIL_number_-_2521%29.jpg/500px-Rose_quartz_%28GeoDIL_number_-_2521%29.jpg" },
+      { id:"rose-quartz-cab", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Rose_quartz_%28GeoDIL_number_-_2521%29.jpg/500px-Rose_quartz_%28GeoDIL_number_-_2521%29.jpg" },
+      { id:"rose-quartz-specimen", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Rose_quartz_%28GeoDIL_number_-_2521%29.jpg/500px-Rose_quartz_%28GeoDIL_number_-_2521%29.jpg" },
+      { id:"ruby-fuchsite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Rubies_encased_in_K-feldspar_in_fuchsite-rich_matrix_%28Precambrian%2C_eastern_Brazil%29_2.jpg/500px-Rubies_encased_in_K-feldspar_in_fuchsite-rich_matrix_%28Precambrian%2C_eastern_Brazil%29_2.jpg" },
+      { id:"ruby", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Ruby_-_Winza%2C_Tanzania.jpg/500px-Ruby_-_Winza%2C_Tanzania.jpg" },
+      { id:"sandstone", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Sandstone_%28GeoDIL_number_-_474%29.jpg/500px-Sandstone_%28GeoDIL_number_-_474%29.jpg" },
+      { id:"selenite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Gypsum_%28selenite%29_%28GeoDIL_number_-_609%29.jpg/500px-Gypsum_%28selenite%29_%28GeoDIL_number_-_609%29.jpg" },
+      { id:"serpentine", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Serpentine_%28GeoDIL_number_-_2540%29.jpg/500px-Serpentine_%28GeoDIL_number_-_2540%29.jpg" },
+      { id:"seven-mukhi-rudraksha", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Rudraksha_mala_with_36_beads_and_108_mukhi%27s.jpg/500px-Rudraksha_mala_with_36_beads_and_108_mukhi%27s.jpg" },
+      { id:"shale", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Scoriaceous_basalt_%28Fillmore_Craters%2C_Black_Rock_Desert%2C_MIllard_County%2C_Utah%2C_USA%29_6.jpg/500px-Scoriaceous_basalt_%28Fillmore_Craters%2C_Black_Rock_Desert%2C_MIllard_County%2C_Utah%2C_USA%29_6.jpg" },
+      { id:"shungite-gs1", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/%D0%A8%D1%83%D0%BD%D0%B3%D0%B8%D1%82.jpg/500px-%D0%A8%D1%83%D0%BD%D0%B3%D0%B8%D1%82.jpg" },
+      { id:"smoky-quartz", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Smoky_quartz_3.jpg/500px-Smoky_quartz_3.jpg" },
+      { id:"snowflake-obsidian", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Snowflake_obsidian_%28GeoDIL_number_-_414%29.jpg/500px-Snowflake_obsidian_%28GeoDIL_number_-_414%29.jpg" },
+      { id:"sodalite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Sodalite-aegirine-albite_pegmatite%2C_Ice_River_Complex_BC.jpg/500px-Sodalite-aegirine-albite_pegmatite%2C_Ice_River_Complex_BC.jpg" },
+      { id:"spinel", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Spinel-49528.jpg/500px-Spinel-49528.jpg" },
+      { id:"strawberry-quartz", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Quartz-239919.jpg/500px-Quartz-239919.jpg" },
+      { id:"sunstone-cab", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Oligoclase-Sunstone_from_India2.jpg/500px-Oligoclase-Sunstone_from_India2.jpg" },
+      { id:"tanzanite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Tanzanite_%28Merelani_Tanzanite_Deposit%2C_Merelani_Hills%2C_Arusha%2C_Tanzania%29.JPG/500px-Tanzanite_%28Merelani_Tanzanite_Deposit%2C_Merelani_Hills%2C_Arusha%2C_Tanzania%29.JPG" },
+      { id:"three-mukhi-rudraksha", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Rudraksha_mala_with_36_beads_and_108_mukhi%27s.jpg/500px-Rudraksha_mala_with_36_beads_and_108_mukhi%27s.jpg" },
+      { id:"tiger-eye-band", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Egg-shaped_tiger%27s_eye_quartz_2.jpg/500px-Egg-shaped_tiger%27s_eye_quartz_2.jpg" },
+      { id:"tiger-eye-cab", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Egg-shaped_tiger%27s_eye_quartz_2.jpg/500px-Egg-shaped_tiger%27s_eye_quartz_2.jpg" },
+      { id:"tiger-eye-palm-stone", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Egg-shaped_tiger%27s_eye_quartz_2.jpg/500px-Egg-shaped_tiger%27s_eye_quartz_2.jpg" },
+      { id:"tiger-eye-stone", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Egg-shaped_tiger%27s_eye_quartz_2.jpg/500px-Egg-shaped_tiger%27s_eye_quartz_2.jpg" },
+      { id:"tourmaline", url:"https://upload.wikimedia.org/wikipedia/commons/c/c7/Tourmaline-Albite-59227.jpg" },
+      { id:"turquoise", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Turquoise_-_Blue_and_green_necklaces.jpg/500px-Turquoise_-_Blue_and_green_necklaces.jpg" },
+      { id:"unakite", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Unakite_%28epidotic_granite%29.jpg/500px-Unakite_%28epidotic_granite%29.jpg" },
+      { id:"white-sapphire", url:"https://upload.wikimedia.org/wikipedia/commons/1/13/Quartz-252516.jpg" },
+      { id:"white-topaz", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Topaz-d06-216a.jpg/500px-Topaz-d06-216a.jpg" },
+      { id:"yellow-sapphire", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Yellow_sapphire_oval_gemstone.JPG/500px-Yellow_sapphire_oval_gemstone.JPG" },
+      { id:"zircon", url:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Zircon-dtn1a.jpg/500px-Zircon-dtn1a.jpg" },
+    ];
+
+    const failed = [];
+
+    async function downloadOne(url, filename, btn) {
+      if (btn) { btn.textContent = '⏳ ' + filename; btn.disabled = true; btn.classList.remove('done','fail'); }
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const blob = await resp.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
+        if (btn) { btn.textContent = '✔ ' + filename; btn.classList.add('done'); btn.disabled = false; }
+        return true;
+      } catch (e) {
+        if (btn) { btn.textContent = '✘ ' + filename; btn.classList.add('fail'); btn.disabled = false; }
+        failed.push({ url, filename, btn });
+        return false;
+      }
+    }
+
+    async function downloadAll() {
+      const btn = document.getElementById('all-btn');
+      btn.disabled = true;
+      failed.length = 0;
+      const statusEl = document.getElementById('status');
+      let done = 0;
+      for (const img of images) {
+        const itemBtn = document.getElementById('btn-' + img.id);
+        const ok = await downloadOne(img.url, img.id + '.png', itemBtn);
+        if (ok) done++;
+        statusEl.textContent = `${done}/${images.length} downloaded...`;
+        await new Promise(r => setTimeout(r, 400));
+      }
+      btn.disabled = false;
+      statusEl.textContent = `Done — ${done}/${images.length} downloaded. ${failed.length} failed.`;
+    }
+
+    async function retryFailed() {
+      if (!failed.length) { document.getElementById('status').textContent = 'No failed downloads to retry.'; return; }
+      const list = [...failed];
+      failed.length = 0;
+      const statusEl = document.getElementById('status');
+      let done = 0;
+      for (const item of list) {
+        const ok = await downloadOne(item.url, item.filename, item.btn);
+        if (ok) done++;
+        statusEl.textContent = `Retrying... ${done}/${list.length}`;
+        await new Promise(r => setTimeout(r, 800));
+      }
+      statusEl.textContent = `Retry done — ${done}/${list.length} succeeded.`;
+    }
+
+    const grid = document.getElementById('grid');
+    images.forEach(img => {
+      const btn = document.createElement('button');
+      btn.id = 'btn-' + img.id;
+      btn.className = 'item';
+      btn.textContent = img.id;
+      btn.onclick = () => downloadOne(img.url, img.id + '.png', btn);
+      grid.appendChild(btn);
+    });
+  </script>
+</body>
+</html>
