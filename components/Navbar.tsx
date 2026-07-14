@@ -9,7 +9,7 @@ const links = [
   { href: "/",         label: "Home" },
   { href: "/#about",   label: "About" },
   { href: "/#services",label: "Services" },
-  { href: "/stones",   label: "Stones 💎" },
+  { href: "/stones",   label: "Minerals & Gemstones 💎" },
   { href: "/#clients", label: "Clients" },
   { href: "/#contact", label: "Contact" },
 ];
@@ -48,8 +48,8 @@ export default function Navbar() {
             <Image
               src="/assets/gmic-logo.jpg"
               alt="Gargi Minerals Industry Consultant"
-              width={653}
-              height={408}
+              width={382}
+              height={435}
               className="h-11 w-auto group-hover:scale-105 transition-transform rounded-sm"
               priority
             />

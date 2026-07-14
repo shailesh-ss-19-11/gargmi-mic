@@ -46,7 +46,7 @@ export default function MobileBottomNav() {
   }, [pathname]);
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden">
       <div className="bg-warm-50/96 dark:bg-night-950/96 backdrop-blur-xl border-t border-warm-200 dark:border-night-700 flex">
         {tabs.map((tab) => {
           const isActive = active === tab.id;

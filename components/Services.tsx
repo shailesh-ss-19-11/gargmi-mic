@@ -49,6 +49,16 @@ export default function Services() {
           </p>
         </div>
 
+        <figure className="max-w-3xl mx-auto mb-12 rounded-2xl bg-white dark:bg-night-800 border border-warm-200 dark:border-night-700 border-l-4 border-l-blue-500 px-7 py-8 relative">
+          <span className="absolute top-3 left-5 text-5xl leading-none text-blue-500/20 dark:text-blue-400/20 select-none">&ldquo;</span>
+          <blockquote className="text-stone-600 dark:text-night-300 text-sm sm:text-base italic leading-relaxed">
+            Beneath the soil, where secrets lie dormant, I trace the hidden paths of water. Through vast rock formations and dark fissures, an unseen world flows, revealed to my gaze. I measure the seepage and inspect the wells, reading the history held within the heart of the stone. No magic wand, no miraculous feat—I simply harness the power of science to secure the water we need. From the raindrops falling from the sky to the aquifers hidden deep below, I safeguard every single drop—for the sake of human life…
+          </blockquote>
+          <figcaption className="mt-4 text-right text-emerald-700 dark:text-emerald-400 text-sm font-semibold">
+            — Dr. R.A. Rathod
+          </figcaption>
+        </figure>
+
         <div className="grid md:grid-cols-2 gap-5">
           {services.map((s) => (
             <div key={s.title}

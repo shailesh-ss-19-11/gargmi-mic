@@ -70,8 +70,8 @@ export default function Products() {
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {categories.map((cat) => (
-            <div key={cat.title}
-              className={`card-lift relative rounded-2xl p-5 bg-warm-50 dark:bg-night-800 border group
+            <Link key={cat.title} href="/stones"
+              className={`card-lift relative block rounded-2xl p-5 bg-warm-50 dark:bg-night-800 border group cursor-pointer
                 ${cat.featured
                   ? "border-emerald-400 dark:border-emerald-600/60 ring-1 ring-emerald-400/25"
                   : "border-warm-200 dark:border-night-700 hover:border-emerald-300 dark:hover:border-emerald-600/40"
@@ -94,7 +94,7 @@ export default function Products() {
                   </span>
                 ))}
               </div>
-            </div>
+            </Link>
           ))}
         </div>
 

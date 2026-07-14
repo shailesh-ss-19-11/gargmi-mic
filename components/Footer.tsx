@@ -28,8 +28,8 @@ export default function Footer() {
               <Image
                 src="/assets/gmic-logo.jpg"
                 alt="Gargi Minerals Industry Consultant"
-                width={653}
-                height={408}
+                width={382}
+                height={435}
                 className="h-14 w-auto rounded-sm"
               />
             </div>
@@ -69,8 +69,8 @@ export default function Footer() {
             <h4 className="text-white font-semibold text-xs uppercase tracking-wider mb-4">Contact</h4>
             <div className="space-y-2.5">
               <div className="text-gray-400 text-xs leading-snug">
-                📍 112d/E 141/142, Darshan Colony,<br/>
-                Nandanvan Layout, Nagpur – 440009<br/>
+                📍 142, Darshan Colony,<br/>
+                Nandanvan Layout, Nagpur – 440024<br/>
                 Maharashtra, India
               </div>
               <a href="mailto:gargi.mic@gmail.com" className="flex items-center gap-2 text-gray-400 hover:text-emerald-400 transition-colors text-sm">

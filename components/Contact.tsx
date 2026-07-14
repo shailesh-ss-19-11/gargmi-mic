@@ -68,8 +68,8 @@ export default function Contact() {
               <div>
                 <div className="text-stone-400 dark:text-night-400 text-[10px]">Office Address</div>
                 <div className="text-stone-800 dark:text-night-100 text-sm leading-snug">
-                  112d/E 141/142, Darshan Colony,<br/>
-                  Nandanvan Layout, Nagpur – 440009<br/>
+                  142, Darshan Colony,<br/>
+                  Nandanvan Layout, Nagpur – 440024<br/>
                   Maharashtra, India
                 </div>
               </div>
