@@ -17,11 +17,11 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-20 bg-white dark:bg-night-900">
+    <section id="contact" className="py-20 bg-white/90 dark:bg-night-900/90">
       <div className="section-divider mb-16 mx-8" />
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
 
-        <div className="text-center mb-10">
+        <div className="text-center mb-10" data-reveal>
           <p className="text-emerald-700 dark:text-emerald-400 text-xs font-bold tracking-widest uppercase mb-3">Reach Us</p>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-900 dark:text-white mb-4">
             Get In <span className="shimmer-text">Touch</span>
@@ -51,7 +51,7 @@ export default function Contact() {
 
         <div className="grid lg:grid-cols-2 gap-8">
           {/* Info */}
-          <div className="space-y-3">
+          <div className="space-y-3" data-reveal="left">
             {/* Founder */}
             <div className="flex items-center gap-4 p-5 rounded-2xl bg-warm-50 dark:bg-night-800 border border-warm-200 dark:border-night-700">
               <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-400 to-teal-700 flex items-center justify-center text-lg font-extrabold text-stone-900 flex-shrink-0">R</div>
@@ -104,7 +104,7 @@ export default function Contact() {
           </div>
 
           {/* Form */}
-          <div className="rounded-2xl bg-warm-50 dark:bg-night-800 border border-warm-200 dark:border-night-700 p-6">
+          <div className="glass rounded-2xl p-6" data-reveal="right">
             {sent ? (
               <div className="text-center py-10">
                 <div className="text-4xl mb-3">💌</div>

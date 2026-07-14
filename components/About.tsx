@@ -7,13 +7,13 @@ const highlights = [
 
 export default function About() {
   return (
-    <section id="about" className="py-20 bg-white dark:bg-night-900">
+    <section id="about" className="relative py-20 bg-white/90 dark:bg-night-900/90">
       <div className="section-divider mb-16 mx-8" />
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         <div className="grid lg:grid-cols-2 gap-14 items-center">
 
           {/* Text */}
-          <div>
+          <div data-reveal="left">
             <p className="text-emerald-700 dark:text-emerald-400 text-xs font-bold tracking-widest uppercase mb-3">About Us</p>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-900 dark:text-white mb-5 leading-snug">
               Leaders in <span className="shimmer-text">Mineral Expertise</span>
@@ -26,8 +26,8 @@ export default function About() {
             </p>
 
             {/* Founder */}
-            <div className="flex items-center gap-4 p-5 rounded-2xl bg-warm-50 dark:bg-night-800 border border-warm-200 dark:border-night-700">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-400 to-teal-700 flex items-center justify-center text-lg font-extrabold text-stone-900 flex-shrink-0">R</div>
+            <div className="glass gold-ring flex items-center gap-4 p-5 rounded-2xl">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-lg font-extrabold text-stone-900 flex-shrink-0 shadow-lg shadow-gold-500/30">R</div>
               <div>
                 <div className="text-stone-900 dark:text-white font-semibold text-sm">Dr. R.A. Rathod</div>
                 <div className="text-emerald-700 dark:text-emerald-400 text-xs">Founder &amp; CEO</div>
@@ -38,10 +38,11 @@ export default function About() {
 
           {/* Cards */}
           <div className="grid grid-cols-2 gap-4">
-            {highlights.map((h) => (
+            {highlights.map((h, i) => (
               <div key={h.title}
-                className="card-lift rounded-2xl p-5 bg-warm-50 dark:bg-night-800 border border-warm-200 dark:border-night-700 hover:border-emerald-400 dark:hover:border-emerald-600/50 group">
-                <div className="text-2xl mb-3 group-hover:scale-110 transition-transform inline-block">{h.icon}</div>
+                data-reveal="zoom" style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}
+                className="card-lift shine rounded-2xl p-5 bg-warm-50/80 dark:bg-night-800/80 backdrop-blur-sm border border-warm-200 dark:border-night-700 hover:border-emerald-400 dark:hover:border-emerald-600/50 group">
+                <div className="text-2xl mb-3 group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 inline-block">{h.icon}</div>
                 <div className="text-stone-900 dark:text-white font-semibold text-sm mb-1">{h.title}</div>
                 <div className="text-stone-500 dark:text-night-400 text-xs leading-relaxed">{h.desc}</div>
               </div>

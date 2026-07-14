@@ -16,11 +16,11 @@ export default function Clients() {
   const doubled = [...clients, ...clients];
 
   return (
-    <section id="clients" className="py-20 bg-warm-100 dark:bg-night-950 overflow-hidden">
+    <section id="clients" className="py-20 bg-warm-100/90 dark:bg-night-950/90 overflow-hidden">
       <div className="section-divider mb-16 mx-8" />
 
       <div className="max-w-6xl mx-auto px-5 sm:px-8 mb-10">
-        <div className="text-center">
+        <div className="text-center" data-reveal>
           <p className="text-emerald-700 dark:text-emerald-400 text-xs font-bold tracking-widest uppercase mb-3">Trusted By</p>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-900 dark:text-white mb-4">
             Our <span className="shimmer-text">Valued Clients</span>
@@ -38,7 +38,7 @@ export default function Clients() {
         <div className="flex gap-4 animate-marquee whitespace-nowrap">
           {doubled.map((c, i) => (
             <div key={i}
-              className="inline-flex flex-col flex-shrink-0 min-w-[220px] px-5 py-4 rounded-2xl bg-white dark:bg-night-800 border border-warm-200 dark:border-night-700 hover:border-emerald-400 dark:hover:border-emerald-600/50 shadow-sm dark:shadow-none transition-colors">
+              className="shine inline-flex flex-col flex-shrink-0 min-w-[220px] px-5 py-4 rounded-2xl bg-white dark:bg-night-800 border border-warm-200 dark:border-night-700 hover:border-emerald-400 dark:hover:border-emerald-600/50 shadow-sm dark:shadow-none transition-colors">
               <div className="text-stone-900 dark:text-white font-semibold text-sm whitespace-normal leading-snug">{c.name}</div>
               <div className="text-stone-400 dark:text-night-400 text-xs mt-1">{c.location}</div>
             </div>
@@ -49,9 +49,11 @@ export default function Clients() {
       {/* Stats */}
       <div className="max-w-6xl mx-auto px-5 sm:px-8 mt-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[["11+","Enterprise Clients"],["4","States Covered"],["100%","Satisfaction Rate"],["Pan India","Service Reach"]].map(([n,l]) => (
-            <div key={l} className="text-center py-6 rounded-2xl bg-white dark:bg-night-800 border border-warm-200 dark:border-night-700 shadow-sm dark:shadow-none">
-              <div className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">{n}</div>
+          {[["11+","Enterprise Clients"],["4","States Covered"],["100%","Satisfaction Rate"],["Pan India","Service Reach"]].map(([n,l], i) => (
+            <div key={l}
+              data-reveal="zoom" style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}
+              className="card-lift text-center py-6 rounded-2xl glass">
+              <div className="text-2xl font-extrabold shimmer-text">{n}</div>
               <div className="text-stone-500 dark:text-night-400 text-xs mt-1">{l}</div>
             </div>
           ))}
