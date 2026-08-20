@@ -29,7 +29,7 @@ const STONE_HAS_IMAGE = new Set([
   "ruby-fuchsite","ruby","sandstone","selenite","serpentine","shungite-gs1",
   "smoky-quartz","snowflake-obsidian","sodalite","spinel","strawberry-quartz",
   "sunstone-cab","tanzanite","tiger-eye-stone","tourmaline","turquoise","unakite",
-  "white-topaz","yellow-sapphire","zircon",
+  "white-topaz","yellow-sapphire","zircon","ceylon-sapphire",
 ]);
 
 // Stones whose image is a duplicate of another stone — show placeholder instead
@@ -38,8 +38,6 @@ const STONE_IMAGE_COMING_SOON = new Set([
   "amethyst-bracelet","amethyst-tumble","crystal-healing-bracelet",
   // rocks sharing the basalt image
   "petrified-wood","pumice-stone","shale",
-  // sapphire (ceylon shares the blue-sapphire star photo)
-  "ceylon-sapphire",
   // jasper (brecciated shares red-jasper-tumble photo)
   "brecciated-jasper",
   // tiger-eye variants + cat's-eye (wrong mineral entirely)

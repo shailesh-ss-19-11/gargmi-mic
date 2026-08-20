@@ -9,6 +9,7 @@ const links = [
   { href: "/",         label: "Home" },
   { href: "/#about",   label: "About" },
   { href: "/#services",label: "Services" },
+  { href: "/#precious",label: "Rashi Ratna" },
   { href: "/stones",   label: "Minerals & Gemstones 💎" },
   { href: "/#clients", label: "Clients" },
   { href: "/#contact", label: "Contact" },
