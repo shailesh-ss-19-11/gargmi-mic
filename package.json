@@ -4,11 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev --port 4000",
+    "dev:netlify": "netlify dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
   },
   "dependencies": {
+    "@netlify/blobs": "^8.2.0",
     "axios": "^1.18.1",
     "cheerio": "^1.2.0",
     "fs-extra": "^11.3.6",
@@ -21,13 +23,13 @@
     "xml2js": "^0.6.2"
   },
   "devDependencies": {
-    "@netlify/plugin-nextjs": "^5.15.12",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
+    "netlify-cli": "^17.38.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   },

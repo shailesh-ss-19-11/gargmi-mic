@@ -1,6 +1,13 @@
 [build]
   command = "npm run build"
-  publish = ".next"
+  publish = "out"
 
-[[plugins]]
-  package = "@netlify/plugin-nextjs"
+[functions]
+  directory = "netlify/functions"
+
+[dev]
+  command = "next dev --port 4000"
+  targetPort = 4000
+  port = 8888
+  publish = "out"
+  framework = "#custom"

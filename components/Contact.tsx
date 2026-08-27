@@ -1,18 +1,20 @@
 "use client";
 import { useState } from "react";
 import { WhatsAppIcon } from "./Navbar";
-
-const WA_LINK = "https://wa.me/919156457004";
+import { useContent } from "@/components/ContentProvider";
 
 export default function Contact() {
   const [form, setForm] = useState({ name: "", email: "", service: "", message: "" });
   const [sent, setSent]  = useState(false);
+  const { content } = useContent();
+  const { contact, business } = content;
+  const waLink = `https://wa.me/${business.whatsappNumber}`;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const sub  = encodeURIComponent(`Enquiry from ${form.name} – ${form.service || "General"}`);
     const body = encodeURIComponent(`Name: ${form.name}\nEmail: ${form.email}\nService: ${form.service}\n\nMessage:\n${form.message}`);
-    window.location.href = `mailto:gargi.mic@gmail.com?subject=${sub}&body=${body}`;
+    window.location.href = `mailto:${business.email}?subject=${sub}&body=${body}`;
     setSent(true);
   };
 
@@ -22,12 +24,12 @@ export default function Contact() {
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
 
         <div className="text-center mb-10" data-reveal>
-          <p className="text-emerald-700 dark:text-emerald-400 text-xs font-bold tracking-widest uppercase mb-3">Reach Us</p>
+          <p className="text-emerald-700 dark:text-emerald-400 text-xs font-bold tracking-widest uppercase mb-3">{contact.eyebrow}</p>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-900 dark:text-white mb-4">
-            Get In <span className="shimmer-text">Touch</span>
+            {contact.headingPlain} <span className="shimmer-text">{contact.headingHighlight}</span>
           </h2>
           <p className="text-stone-500 dark:text-night-300 text-sm max-w-md mx-auto">
-            Reach us via email or WhatsApp — we respond promptly.
+            {contact.subtitle}
           </p>
         </div>
 
@@ -42,7 +44,7 @@ export default function Contact() {
               <div className="text-green-100 text-xs">Instant response — available 24/7</div>
             </div>
           </div>
-          <a href={`${WA_LINK}?text=${encodeURIComponent("Hello GMIC! I'd like to know more about your products and services.")}`}
+          <a href={`${waLink}?text=${encodeURIComponent("Hello GMIC! I'd like to know more about your products and services.")}`}
             target="_blank" rel="noopener noreferrer"
             className="flex items-center gap-2 px-5 py-2.5 bg-white text-green-700 font-bold text-sm rounded-full hover:scale-105 transition-transform flex-shrink-0 active:scale-95">
             <WhatsAppIcon size={16}/> Chat on WhatsApp
@@ -54,11 +56,13 @@ export default function Contact() {
           <div className="space-y-3" data-reveal="left">
             {/* Founder */}
             <div className="flex items-center gap-4 p-5 rounded-2xl bg-warm-50 dark:bg-night-800 border border-warm-200 dark:border-night-700">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-400 to-teal-700 flex items-center justify-center text-lg font-extrabold text-stone-900 flex-shrink-0">R</div>
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-400 to-teal-700 flex items-center justify-center text-lg font-extrabold text-stone-900 flex-shrink-0">
+                {business.founderName.replace(/^Dr\.\s*/, "").charAt(0)}
+              </div>
               <div>
-                <div className="text-stone-900 dark:text-white font-bold text-sm">Dr. R.A. Rathod</div>
-                <div className="text-emerald-700 dark:text-emerald-400 text-xs">Founder &amp; CEO</div>
-                <div className="text-stone-400 dark:text-night-400 text-xs">ISO 9001:2015 Certified · GST: 27ARCPR5399E1ZD</div>
+                <div className="text-stone-900 dark:text-white font-bold text-sm">{business.founderName}</div>
+                <div className="text-emerald-700 dark:text-emerald-400 text-xs">{business.founderTitle}</div>
+                <div className="text-stone-400 dark:text-night-400 text-xs">ISO 9001:2015 Certified · GST: {business.gst}</div>
               </div>
             </div>
 
@@ -68,15 +72,15 @@ export default function Contact() {
               <div>
                 <div className="text-stone-400 dark:text-night-400 text-[10px]">Office Address</div>
                 <div className="text-stone-800 dark:text-night-100 text-sm leading-snug">
-                  142, Darshan Colony,<br/>
-                  Nandanvan Layout, Nagpur – 440024<br/>
-                  Maharashtra, India
+                  {business.addressLine1}<br/>
+                  {business.addressLine2}<br/>
+                  {business.addressLine3}
                 </div>
               </div>
             </div>
 
             {[
-              { icon: "📧", label: "Email",   val: "gargi.mic@gmail.com", href: "mailto:gargi.mic@gmail.com" },
+              { icon: "📧", label: "Email",   val: business.email, href: `mailto:${business.email}` },
               { icon: "🌐", label: "Website", val: "www.gargimic.com",     href: "https://www.gargimic.com" },
             ].map((c) => (
               <a key={c.label} href={c.href}
@@ -91,7 +95,7 @@ export default function Contact() {
               </a>
             ))}
 
-            <a href={WA_LINK} target="_blank" rel="noopener noreferrer"
+            <a href={waLink} target="_blank" rel="noopener noreferrer"
               className="flex items-center gap-4 p-4 rounded-2xl bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800/50 hover:border-green-400 dark:hover:border-green-600 transition-colors group">
               <div className="w-9 h-9 rounded-xl bg-green-100 dark:bg-green-900/40 flex items-center justify-center text-green-600 flex-shrink-0 group-hover:bg-green-500 group-hover:text-white transition-all">
                 <WhatsAppIcon size={17}/>
@@ -110,7 +114,7 @@ export default function Contact() {
                 <div className="text-4xl mb-3">💌</div>
                 <h3 className="text-stone-900 dark:text-white font-bold mb-2">Message Ready!</h3>
                 <p className="text-stone-500 dark:text-night-300 text-sm mb-5">Your email client opened with your message pre-filled.</p>
-                <a href={`${WA_LINK}?text=${encodeURIComponent("Hello GMIC! I'd like to enquire about your services.")}`}
+                <a href={`${waLink}?text=${encodeURIComponent("Hello GMIC! I'd like to enquire about your services.")}`}
                   target="_blank" rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-bold rounded-full text-sm transition-all">
                   <WhatsAppIcon size={16}/> Or WhatsApp us
@@ -169,7 +173,7 @@ export default function Contact() {
                   className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-500 text-stone-900 font-bold rounded-xl text-sm hover:scale-[1.02] hover:shadow-lg hover:shadow-emerald-500/30 transition-all active:scale-[.98]">
                   Send Enquiry →
                 </button>
-                <a href={`${WA_LINK}?text=${encodeURIComponent("Hello GMIC! I'd like to enquire about your products/services.")}`}
+                <a href={`${waLink}?text=${encodeURIComponent("Hello GMIC! I'd like to enquire about your products/services.")}`}
                   target="_blank" rel="noopener noreferrer"
                   className="flex items-center justify-center gap-2 w-full py-3.5 bg-green-500 hover:bg-green-600 text-white font-bold rounded-xl text-sm transition-all active:scale-[.98]">
                   <WhatsAppIcon size={17}/> Contact via WhatsApp

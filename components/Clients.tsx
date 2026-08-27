@@ -1,19 +1,10 @@
-const clients = [
-  { name: "Lloyds Metals and Energy Limited",             location: "Chandrapur, Maharashtra" },
-  { name: "KEC International Limited",                     location: "Nagpur, Maharashtra" },
-  { name: "Aurobindo Pharma Limited",                     location: "Hyderabad, Telangana" },
-  { name: "Thinklabs Techno Solutions Pvt. Ltd.",          location: "Andheri (East), Mumbai" },
-  { name: "Fitkids Education and Training Pvt. Ltd.",     location: "Bangalore, Karnataka" },
-  { name: "Jagdamba Stone Crusher",                       location: "Wardha, Maharashtra" },
-  { name: "Vaishnavi Laminates and Wood Works Pvt. Ltd.", location: "Nagpur, Maharashtra" },
-  { name: "Avani Associates",                             location: "Nagpur, Maharashtra" },
-  { name: "Western Coalfields Ltd.",                      location: "Nagpur, Maharashtra" },
-  { name: "CIE Automotive India Ltd.",                    location: "Nagpur" },
-  { name: "MSP Steel & Power Limited",                    location: "Raigarh, Chhattisgarh" },
-];
+"use client";
+import { useContent } from "@/components/ContentProvider";
 
 export default function Clients() {
-  const doubled = [...clients, ...clients];
+  const { content } = useContent();
+  const { clients } = content;
+  const doubled = [...clients.list, ...clients.list];
 
   return (
     <section id="clients" className="py-20 bg-warm-100/90 dark:bg-night-950/90 overflow-hidden">
@@ -21,12 +12,12 @@ export default function Clients() {
 
       <div className="max-w-6xl mx-auto px-5 sm:px-8 mb-10">
         <div className="text-center" data-reveal>
-          <p className="text-emerald-700 dark:text-emerald-400 text-xs font-bold tracking-widest uppercase mb-3">Trusted By</p>
+          <p className="text-emerald-700 dark:text-emerald-400 text-xs font-bold tracking-widest uppercase mb-3">{clients.eyebrow}</p>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-900 dark:text-white mb-4">
-            Our <span className="shimmer-text">Valued Clients</span>
+            {clients.headingPlain} <span className="shimmer-text">{clients.headingHighlight}</span>
           </h2>
           <p className="text-stone-500 dark:text-night-400 text-sm max-w-md mx-auto">
-            Trusted by leading companies across mining, pharma, automotive and infrastructure sectors in India.
+            {clients.subtitle}
           </p>
         </div>
       </div>
@@ -49,12 +40,12 @@ export default function Clients() {
       {/* Stats */}
       <div className="max-w-6xl mx-auto px-5 sm:px-8 mt-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[["11+","Enterprise Clients"],["4","States Covered"],["100%","Satisfaction Rate"],["Pan India","Service Reach"]].map(([n,l], i) => (
-            <div key={l}
+          {clients.stats.map((s, i) => (
+            <div key={s.label}
               data-reveal="zoom" style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}
               className="card-lift text-center py-6 rounded-2xl glass">
-              <div className="text-2xl font-extrabold shimmer-text">{n}</div>
-              <div className="text-stone-500 dark:text-night-400 text-xs mt-1">{l}</div>
+              <div className="text-2xl font-extrabold shimmer-text">{s.value}</div>
+              <div className="text-stone-500 dark:text-night-400 text-xs mt-1">{s.label}</div>
             </div>
           ))}
         </div>

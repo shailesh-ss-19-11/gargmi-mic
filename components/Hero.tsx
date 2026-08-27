@@ -5,23 +5,8 @@ import { Autoplay, EffectFade } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/effect-fade";
 import { WhatsAppIcon } from "./Navbar";
-
-const WA_LINK = "https://wa.me/919156457004";
-
-const SLIDES = [
-  {
-    src: "https://images.unsplash.com/photo-1523848309072-c199db53f137?auto=format&fit=crop&w=1920&q=80",
-    alt: "Open cast mining operations",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1517089152318-42ec560349c0?auto=format&fit=crop&w=1920&q=80",
-    alt: "Mining site with equipment",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1560427450-00fa9481f01e?auto=format&fit=crop&w=1920&q=80",
-    alt: "Natural mineral specimens",
-  },
-];
+import { useContent } from "@/components/ContentProvider";
+import { resolveImageSrc } from "@/lib/resolveImage";
 
 /** Counts from 0 → target once the component is on screen. */
 function useCountUp(target: number, duration = 1600) {
@@ -64,6 +49,9 @@ function Stat({ target, suffix, label }: { target: number; suffix: string; label
 
 export default function Hero() {
   const [active, setActive] = useState(0);
+  const { content, overriddenImageKeys } = useContent();
+  const { hero, business } = content;
+  const waLink = `https://wa.me/${business.whatsappNumber}`;
 
   return (
     <section
@@ -82,10 +70,10 @@ export default function Hero() {
           className="hero-swiper"
           style={{ width: "100%", height: "100%" }}
         >
-          {SLIDES.map((slide, i) => (
-            <SwiperSlide key={slide.src} style={{ height: "100%" }}>
+          {hero.slides.map((slide, i) => (
+            <SwiperSlide key={slide.key} style={{ height: "100%" }}>
               <img
-                src={slide.src}
+                src={resolveImageSrc(slide.key, slide.defaultSrc, overriddenImageKeys)}
                 alt={slide.alt}
                 className={active === i ? "kenburns-loop" : ""}
                 style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
@@ -116,21 +104,21 @@ export default function Hero() {
         {/* Badge */}
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-emerald-300 text-[11px] font-semibold mb-7 tracking-widest uppercase">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          Premium Minerals &amp; Geological Services
+          {hero.badge}
         </div>
 
         {/* Heading */}
         <h1 className="font-extrabold text-white leading-tight mb-3" style={{ textShadow: "0 2px 24px rgba(0,0,0,0.9)" }}>
-          <span className="block text-5xl sm:text-6xl lg:text-7xl">GARGI</span>
-          <span className="shimmer-text-bright block text-2xl sm:text-3xl lg:text-3xl">Minerals Industry Consultant</span>
+          <span className="block text-5xl sm:text-6xl lg:text-7xl">{hero.titleLine1}</span>
+          <span className="shimmer-text-bright block text-2xl sm:text-3xl lg:text-3xl">{hero.titleLine2}</span>
         </h1>
         <p className="text-white/80 text-sm sm:text-base max-w-xl mx-auto leading-relaxed mb-6" style={{ textShadow: "0 1px 12px rgba(0,0,0,0.8)" }}>
-          Your trusted partner for premium natural minerals, gemstones, diamonds &amp; expert geological services across India.
+          {hero.subtitle}
         </p>
 
         {/* Trust badges */}
         <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
-          {["🏆 ISO 9001:2015", "🌏 Pan-India Service", "🔬 20+ Yrs Expertise", "💎 1000+ Clients"].map((b) => (
+          {hero.trustBadges.map((b) => (
             <span key={b} className="glass text-white/80 text-[11px] font-medium px-3 py-1.5 rounded-full">{b}</span>
           ))}
         </div>
@@ -139,18 +127,18 @@ export default function Hero() {
         <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
           <a href="#products"
             className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-400 text-stone-900 font-bold rounded-full text-sm hover:scale-105 hover:shadow-xl hover:shadow-emerald-500/40 transition-all duration-300 active:scale-95">
-            Explore Products →
+            {hero.ctaPrimary}
           </a>
-          <a href={WA_LINK} target="_blank" rel="noopener noreferrer"
+          <a href={waLink} target="_blank" rel="noopener noreferrer"
             className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3.5 bg-green-500 hover:bg-green-600 text-white font-bold rounded-full text-sm hover:scale-105 hover:shadow-xl hover:shadow-green-500/30 transition-all duration-300 active:scale-95 animate-wa-pulse">
-            <WhatsAppIcon size={17} /> WhatsApp Us
+            <WhatsAppIcon size={17} /> {hero.ctaWhatsapp}
           </a>
         </div>
 
         {/* Desktop contact strip */}
         <div className="mt-6 hidden sm:flex items-center justify-center gap-6">
-          <a href="mailto:gargi.mic@gmail.com" className="flex items-center gap-2 text-white/75 hover:text-emerald-300 transition-colors text-sm" style={{ textShadow: "0 1px 8px rgba(0,0,0,0.8)" }}>
-            📧 gargi.mic@gmail.com
+          <a href={`mailto:${business.email}`} className="flex items-center gap-2 text-white/75 hover:text-emerald-300 transition-colors text-sm" style={{ textShadow: "0 1px 8px rgba(0,0,0,0.8)" }}>
+            📧 {business.email}
           </a>
         </div>
 

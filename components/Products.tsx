@@ -1,66 +1,12 @@
+"use client";
 import Link from "next/link";
-
-const categories = [
-  {
-    icon: "🌋",
-    img: "/assets/stones-images/basalt.png",
-    title: "Igneous & Sedimentary Rocks",
-    tag: "Rock Specimens",
-    items: ["Basalt", "Granite", "Pumice Stone", "Sandstone", "Shale", "Limestone", "Marble", "Obsidian"],
-  },
-  {
-    icon: "✨",
-    img: "/assets/stones-images/malachite-rough.png",
-    title: "Mineral Specimens",
-    tag: "35+ Varieties",
-    items: ["Lepidolite", "Shungite", "Cavansite", "Peridot", "Selenite", "Milky Quartz", "Malachite", "Mica", "Calcite", "Fluorite", "Agate", "Tourmaline"],
-  },
-  {
-    icon: "💎",
-    img: "/assets/stones-images/ruby.png",
-    title: "Precious Gemstones",
-    tag: "Premium Quality",
-    items: ["Diamond", "Ruby", "Natural Emerald", "Blue Sapphire (5.84 ct)", "Ceylon Sapphire", "Moissanite", "Red Coral", "Pearl"],
-    featured: true,
-  },
-  {
-    icon: "🔮",
-    img: "/assets/stones-images/tiger-eye-stone.png",
-    title: "Semi-Precious Gemstones",
-    tag: "17+ Varieties",
-    items: ["Cinnabar", "Nummite", "Black Rutile Quartz", "Golden Rutilated Quartz", "Green Aventurine", "Opal Stone", "Jasper", "Tiger Eye", "Citrine", "Raw Agate", "Cat's Eye"],
-  },
-  {
-    icon: "🪬",
-    img: "/assets/stones-images/five-mukhi-rudraksha.png",
-    title: "Rudraksha & Pearls",
-    tag: "Sacred Stones",
-    items: ["One Mukhi Rudraksha", "Three Mukhi Rudraksha", "Natural Pearl", "Certified Rudraksha"],
-  },
-  {
-    icon: "💠",
-    img: "/assets/stones-images/geode.png",
-    title: "Decorative Stones",
-    tag: "Home & Décor",
-    items: ["Red Jasper", "Heart-shaped Stones", "Citrine Clusters", "Tiger Eye Palm Stone", "Tumbled Stones", "Crystal Clusters"],
-  },
-  {
-    icon: "📿",
-    img: "/assets/stones-images/crystal-healing-bracelet.png",
-    title: "Bracelets & Jewellery",
-    tag: "Handcrafted",
-    items: ["Gemstone Beads Bracelet", "Crystal Healing Bracelet", "Malachite Bracelet", "Tiger Eye Band", "Custom Mineral Jewellery"],
-  },
-  {
-    icon: "🔧",
-    img: "",
-    title: "Rainwater Harvesting Filters",
-    tag: "Equipment",
-    items: ["Model M1 Filter", "Model M2 Filter", "Model M3 Filter", "Model M4 Filter", "V-wire Filter", "Borewell Screen Filters"],
-  },
-];
+import AdminImage from "@/components/AdminImage";
+import { useContent } from "@/components/ContentProvider";
 
 export default function Products() {
+  const { content } = useContent();
+  const { products } = content;
+
   return (
     <section id="products" className="relative py-20 bg-white/90 dark:bg-night-900/90 overflow-hidden">
       <div className="absolute inset-0 dot-grid opacity-60 pointer-events-none" />
@@ -68,17 +14,17 @@ export default function Products() {
       <div className="max-w-6xl mx-auto px-5 sm:px-8 relative">
 
         <div className="text-center mb-12" data-reveal>
-          <p className="text-emerald-700 dark:text-emerald-400 text-xs font-bold tracking-widest uppercase mb-3">Product Range</p>
+          <p className="text-emerald-700 dark:text-emerald-400 text-xs font-bold tracking-widest uppercase mb-3">{products.eyebrow}</p>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-900 dark:text-white mb-4">
-            Our <span className="shimmer-text">Premium Collection</span>
+            {products.headingPrefix} <span className="shimmer-text">{products.headingHighlight}</span>
           </h2>
           <p className="text-stone-500 dark:text-night-300 max-w-lg mx-auto text-sm">
-            35+ mineral specimens, 17+ semi-precious stones, precious gemstones, bracelets and geological equipment — all in one place.
+            {products.subtitle}
           </p>
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {categories.map((cat, i) => (
+          {products.categories.map((cat, i) => (
             <Link key={cat.title} href="/stones"
               data-reveal="zoom" style={{ ["--reveal-delay" as string]: `${i * 70}ms` }}
               className={`card-lift shine group relative block overflow-hidden rounded-2xl p-5 cursor-pointer
@@ -91,10 +37,9 @@ export default function Products() {
               )}
               <div className="flex items-center gap-3 mb-4">
                 <span className="relative flex-shrink-0">
-                  {cat.img ? (
+                  {cat.image ? (
                     <span className="block w-12 h-12 rounded-xl overflow-hidden ring-2 ring-white dark:ring-night-700 shadow-md group-hover:scale-110 transition-transform duration-300">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={cat.img} alt={cat.title} className="w-full h-full object-cover" loading="lazy" />
+                      <AdminImage imgKey={cat.image.key} defaultSrc={cat.image.defaultSrc} alt={cat.title} className="w-full h-full object-cover" />
                     </span>
                   ) : (
                     <span className="flex w-12 h-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400/20 to-blue-400/20 text-2xl group-hover:scale-110 transition-transform duration-300">{cat.icon}</span>

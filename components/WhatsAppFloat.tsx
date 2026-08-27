@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
 import { WhatsAppIcon } from "./Navbar";
-
-const WA_LINK = "https://wa.me/919156457004";
+import { useContent } from "@/components/ContentProvider";
 
 export default function WhatsAppFloat() {
   const [open, setOpen] = useState(false);
+  const { content } = useContent();
+  const waLink = `https://wa.me/${content.business.whatsappNumber}`;
 
   return (
     /* On mobile: sit 88px above bottom (accounts for 64px nav + 24px gap)
@@ -15,7 +16,7 @@ export default function WhatsAppFloat() {
       {/* Expanded panel */}
       {open && (
         <div className="flex flex-col gap-2 mb-1 animate-fade-up">
-          <a href={`${WA_LINK}?text=${encodeURIComponent("Hello GMIC! I'm interested in your products/services.")}`}
+          <a href={`${waLink}?text=${encodeURIComponent("Hello GMIC! I'm interested in your products/services.")}`}
             target="_blank" rel="noopener noreferrer"
             className="flex items-center gap-3 bg-white dark:bg-stone-800 px-4 py-3 rounded-2xl shadow-xl border border-stone-100 dark:border-stone-700 hover:border-green-400 transition-colors text-sm font-semibold text-stone-800 dark:text-white active:scale-95">
             <span className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-white flex-shrink-0">

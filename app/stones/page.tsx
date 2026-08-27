@@ -2,10 +2,12 @@
 import { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { stones, categories, type Stone } from "@/lib/stones-data";
+import type { Stone } from "@/lib/stones-data";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { WhatsAppIcon } from "@/components/Navbar";
+import { useContent } from "@/components/ContentProvider";
+import { resolveImageSrc } from "@/lib/resolveImage";
 
 const STONE_HAS_IMAGE = new Set([
   "agate-slice","alexandrite","amazonite-cab","amethyst-rough",
@@ -60,8 +62,6 @@ const STONE_IMAGE_COMING_SOON = new Set([
   "pyrite-cab","pyrite-tumble",
 ]);
 
-const WA_BASE = "https://wa.me/919156457004?text=";
-
 const CATEGORY_LABEL: Record<string, string> = {
   precious: "Precious",
   "semi-precious": "Semi-Precious",
@@ -73,8 +73,15 @@ const CATEGORY_LABEL: Record<string, string> = {
 };
 
 function StoneCard({ s }: { s: Stone }) {
-  const comingSoon = STONE_IMAGE_COMING_SOON.has(s.id);
-  const [hasImg, setHasImg] = useState(() => !comingSoon && STONE_HAS_IMAGE.has(s.id));
+  const { content, overriddenImageKeys } = useContent();
+  const waBase = `https://wa.me/${content.business.whatsappNumber}?text=`;
+  const imgKey = `stone-${s.id}`;
+  const overridden = overriddenImageKeys.has(imgKey);
+  const comingSoon = !overridden && STONE_IMAGE_COMING_SOON.has(s.id);
+  const defaultSrc = STONE_HAS_IMAGE.has(s.id) ? `/assets/stones-images/${s.id}.png` : undefined;
+  const photoSrc = resolveImageSrc(imgKey, defaultSrc, overriddenImageKeys);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const hasImg = !!photoSrc && photoSrc !== failedSrc;
   const waMsg = encodeURIComponent(
     `Hello GMIC! I'm interested in ${s.name}. Please share more details.`
   );
@@ -92,14 +99,15 @@ function StoneCard({ s }: { s: Stone }) {
         </span>
 
         {/* Real photo — overlays gradient when image exists */}
-        {hasImg && (
+        {hasImg && photoSrc && (
           <Image
-            src={`/assets/stones-images/${s.id}.png`}
+            src={photoSrc}
             alt={s.name}
             fill
+            unoptimized
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
             className="object-cover z-10 group-hover:scale-105 transition-transform duration-500"
-            onError={() => setHasImg(false)}
+            onError={() => setFailedSrc(photoSrc)}
           />
         )}
 
@@ -155,7 +163,7 @@ function StoneCard({ s }: { s: Stone }) {
         {/* Actions */}
         <div className="flex gap-2">
           <a
-            href={`${WA_BASE}${waMsg}`}
+            href={`${waBase}${waMsg}`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-green-500 hover:bg-green-600 text-white text-xs font-bold rounded-xl transition-all active:scale-95"
@@ -177,6 +185,9 @@ function StoneCard({ s }: { s: Stone }) {
 export default function StonesPage() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [search, setSearch] = useState("");
+  const { catalog, content } = useContent();
+  const { stones, categories } = catalog;
+  const waBase = `https://wa.me/${content.business.whatsappNumber}?text=`;
 
   const filtered = useMemo(() => {
     let list = stones;
@@ -192,7 +203,7 @@ export default function StonesPage() {
       );
     }
     return list;
-  }, [activeCategory, search]);
+  }, [stones, activeCategory, search]);
 
   return (
     <>
@@ -296,7 +307,7 @@ export default function StonesPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <a
-                href={`${WA_BASE}${encodeURIComponent("Hello GMIC! I'm looking for a specific stone. Can you help me?")}`}
+                href={`${waBase}${encodeURIComponent("Hello GMIC! I'm looking for a specific stone. Can you help me?")}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 px-7 py-3 bg-green-500 hover:bg-green-600 text-white font-bold rounded-full text-sm transition-all hover:scale-105"

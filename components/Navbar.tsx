@@ -1,20 +1,8 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
-
-const WA_LINK = "https://wa.me/919156457004";
-
-const links = [
-  { href: "/",         label: "Home" },
-  { href: "/#about",   label: "About" },
-  { href: "/#services",label: "Services" },
-  { href: "/#precious",label: "Rashi Ratna" },
-  { href: "/stones",   label: "Minerals & Gemstones 💎" },
-  { href: "/#clients", label: "Clients" },
-  { href: "/#contact", label: "Contact" },
-];
-
+import AdminImage from "@/components/AdminImage";
+import { useContent } from "@/components/ContentProvider";
 
 function WhatsAppIcon({ size = 16 }: { size?: number }) {
   return (
@@ -28,6 +16,9 @@ export { WhatsAppIcon };
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  const { content } = useContent();
+  const { business, navLinks } = content;
+  const waLink = `https://wa.me/${business.whatsappNumber}`;
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 40);
@@ -46,9 +37,10 @@ export default function Navbar() {
 
           {/* Logo */}
           <a href="#home" className="group">
-            <Image
-              src="/assets/gmic-logo.jpg"
-              alt="Gargi Minerals Industry Consultant"
+            <AdminImage
+              imgKey={business.logo.key}
+              defaultSrc={business.logo.defaultSrc}
+              alt={business.name}
               width={382}
               height={435}
               className="h-11 w-auto group-hover:scale-105 transition-transform rounded-sm"
@@ -58,7 +50,7 @@ export default function Navbar() {
 
           {/* Mobile — WhatsApp only */}
           <div className="flex md:hidden items-center gap-2">
-            <a href={`${WA_LINK}?text=${encodeURIComponent("Hello GMIC!")}`} target="_blank" rel="noopener noreferrer"
+            <a href={`${waLink}?text=${encodeURIComponent("Hello GMIC!")}`} target="_blank" rel="noopener noreferrer"
               className="flex items-center gap-1.5 px-3 py-2 bg-green-500 text-white text-xs font-bold rounded-full active:scale-95 transition-transform">
               <WhatsAppIcon size={13}/> Chat
             </a>
@@ -66,7 +58,7 @@ export default function Navbar() {
 
           {/* Desktop nav */}
           <nav className="hidden md:flex items-center gap-0.5">
-            {links.map((l) => {
+            {navLinks.map((l) => {
               const isExternal = !l.href.startsWith("/#") && l.href !== "/";
               const Comp = isExternal ? Link : "a";
               return (
@@ -81,7 +73,7 @@ export default function Navbar() {
                 </Comp>
               );
             })}
-            <a href={WA_LINK} target="_blank" rel="noopener noreferrer"
+            <a href={waLink} target="_blank" rel="noopener noreferrer"
               className="ml-2 flex items-center gap-1.5 px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-xs font-bold rounded-full transition-all hover:scale-105 hover:shadow-lg hover:shadow-green-500/30">
               <WhatsAppIcon size={13}/> WhatsApp
             </a>
